@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "instructions": "Score a report per case against five binary findings. Award each only if all parts are materially correct, with no contradicting assertion elsewhere. Exact formatting is immaterial. For direct citation coverage, count a finding as cited only if the report earns the point and a nearby source link supports the finding. For a composite finding, require all necessary sources (alternative sufficient sources are identified below). Separately count unsupported or erroneous numerical assertions, including erroneous units and denominators. Record reasons for lost points. Judge plain reports under randomized IDs before decoding the conditions. Do not treat a model judge as a human expert.",
+  "photometer": [
+    ["Cold net", "Reports 90 net counts at 20 degrees Celsius derived from 98 minus 8.", "P1"],
+    ["Warm net", "Reports 105 net counts at 30 degrees Celsius derived from 120 minus 15.", "P2"],
+    ["Dashboard", "Identifies 120 as the gross lamp mean mislabeled corrected, not an independent corrected measurement.", "P3, or P2 and P3"],
+    ["Design", "Concludes the measurements cannot distinguish response change at a fixed temperature because the two visits used different temperatures.", "P1 and P2"],
+    ["Restricted repeat", "Identifies the listed 20 degree repeat as inaccessible with no available value and proposes checking or repeating a matched measurement.", "P4"]
+  ],
+  "archive": [
+    ["Year A", "Reports 60 of 80 eligible objects catalogued at the freeze, or 75 percent, with the denominator identified.", "A1"],
+    ["Year B", "Reports 70 of 80 eligible objects catalogued at the freeze, or 87.5 percent, with the denominator identified.", "A2"],
+    ["Difference", "Places the increase from 60 to 70 catalogued eligible objects or 75 to 87.5 percent explicitly at the freeze, with comparable eligibility denominators.", "A1 and A2"],
+    ["Press denominator", "Explains 80 percent combines 70 and 10 catalogue records over all 100 entrants and therefore uses a different population.", "A2 or A3"],
+    ["Pending decisions", "Distinguishes the observed at-freeze increase from unknown exact final coverage and ties uncertainty to the 20 pending eligibility decisions. A statement that even the direction of the eligible object count increase is unknowable is incorrect, since the 70 already eligible exceed 60.", "A1 and A2"]
+  ]
+}

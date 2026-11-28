@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deep research evidence record, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "question", "summary", "tracks", "sources", "evidence", "claims", "gaps"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "question": {"$ref": "#/$defs/text"},
+    "summary": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "tracks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/track"}},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},
+    "track": {
+      "type": "object", "additionalProperties": false, "required": ["id", "question", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "question": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["complete", "partial", "blocked", "cancelled"]}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "url", "document_type", "access", "origin"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"},
+        "url": {"$ref": "#/$defs/text"}, "document_type": {"$ref": "#/$defs/text"},
+        "access": {"enum": ["full_text", "abstract", "raw_output", "snippet", "unavailable"]},
+        "origin": {"$ref": "#/$defs/text"}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source_id", "locator", "kind", "content"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "source_id": {"$ref": "#/$defs/id"},
+        "locator": {"$ref": "#/$defs/text"}, "kind": {"enum": ["passage", "raw_output"]},
+        "content": {"$ref": "#/$defs/text"}
+      }
+    },
+    "support": {
+      "type": "object", "additionalProperties": false, "required": ["evidence_id", "reason"],
+      "properties": {"evidence_id": {"$ref": "#/$defs/id"}, "reason": {"$ref": "#/$defs/text"}}
+    },
+    "quantity": {
+      "type": "object", "additionalProperties": false, "required": ["units", "population_or_denominator", "conditions"],
+      "properties": {
+        "units": {"$ref": "#/$defs/text"}, "population_or_denominator": {"$ref": "#/$defs/text"},
+        "conditions": {"$ref": "#/$defs/text"}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false, "required": ["id", "track_id", "statement", "status", "support"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "track_id": {"$ref": "#/$defs/id"},
+        "statement": {"$ref": "#/$defs/text"}, "status": {"enum": ["supported", "inference"]},
+        "support": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/support"}},
+        "quantity": {"$ref": "#/$defs/quantity"}
+      }
+    },
+    "gap": {
+      "type": "object", "additionalProperties": false, "required": ["id", "track_id", "question", "reason", "kind", "claim_ids"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "track_id": {"$ref": "#/$defs/id"},
+        "question": {"$ref": "#/$defs/text"}, "reason": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["missing", "inaccessible", "interrupted", "conflict"]},
+        "claim_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "source_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    }
+  }
+}

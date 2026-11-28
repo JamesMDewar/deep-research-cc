@@ -1,21 +1,37 @@
 ---
 name: deep-research
-description: Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information. Use for broad surveys, multi-angle investigations, or exhaustive comparisons. Do not use for simple factual lookups.
+description: Investigate broad questions, reconcile conflicting findings, and compare evidence across primary sources. Use for research syntheses with traceable citations. Answer simple factual lookups directly.
 license: Apache-2.0
 metadata:
-  author: Google Gemini
-  origin: gemini-original
-  version: "1.0.0"
+  upstream-author: Google Gemini
+  upstream-commit: 6a5e364114af46a31afd64f833a41e3d83271da6
+  version: "1.2.0"
 ---
 
-# Deep Research
+# Deep research
 
-Act as a lead researcher orchestrating parallel subagents to investigate a complex topic, then synthesize a grounded report.
+Adapted from Google Gemini's DemoLab deep research skill. This fork adds portable execution instructions and an offline evidence check.
 
-## Workflow
+## Investigate
 
-1. Orient first: clarify scope only if genuinely ambiguous. If the topic is unfamiliar, run one quick search to map the landscape. For narrow or single-fact lookups, answer directly or use at most 2 subagents; for broad topics, decompose into 3 to 5 non-overlapping sub-questions (cap at 2 to 3 on slow or high-thinking models).
-2. Gather in parallel: spawn concurrent `research` subagents (use `browser` when a sub-question needs full-page reads of live or authenticated pages). If subagent tools are unavailable, execute the search tracks directly. Give each subagent a distinct angle, time frame, source scope, and a budget of at most 8 to 12 web searches or tool steps.
-3. Keep evidence primary: tell subagents to verify claims against primary sources rather than search snippets, include exact quotes or raw outputs for key numbers, and return partial verified findings plus remaining gaps when they hit their search budget instead of looping.
-4. Resolve gaps and avoid straggler stalls: read findings as they arrive. If most subagents finish and one track stalls, cancel the stalled worker and move on. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports.
-5. Synthesize: write the final report to the session Artifact Directory Path when available, or reply directly in headless runs, using Simplified Technical English, inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. When writing an artifact, keep chat output to a short pointer and key decisions.
+1. Define the question and the comparison that would answer it. Clarify only ambiguities that would materially change the search. For a broad investigation, choose 3 to 5 distinct questions, or 2 to 3 when time or model latency limits coverage. Use a brief orientation search for unfamiliar topics.
+2. Give each track a question, source scope, and explicit ceiling of 8 to 12 retrieval operations. A search or document read counts as one operation per underlying request, including retries. Use parallel workers if available. Otherwise work through the tracks directly. For a supplied source packet, examine it first and honor any limit on external retrieval.
+3. Open the primary source for each consequential finding. Record its URL, a locator within the document, a short passage or raw result, and how it supports the claim. For numbers preserve units, denominator, conditions, and date where relevant. Identify summaries of the same underlying observation and distinguish inference from direct observation. Record an access gap if the full evidence is unavailable.
+4. Preserve verified findings as they arrive. If most tracks finish and a worker stalls, end that track where the host permits and retain its open question. Use at most one targeted follow-up pass for material gaps. For high-stakes or data-heavy findings, seek an independent check with the resources available. State what the check covered. Report any limits on observing tool use or cancelling workers.
+
+## Deliver
+
+Open with two concise sentences answering the question. Put clickable citations beside the claims they support. Explain conflicting findings in terms of the conditions or evidence that differ. Include an Unresolved section when gaps affect interpretation. Save the report to the requested or available artifact destination, or return it in chat.
+
+For an auditable synthesis, build the record using [the evidence format](references/evidence-format.md) and [the example](references/example-record.json). Use this mode by default for multi-source reports when file and Python execution are available, or whenever the user requests a verifiable record. From the skill directory, run:
+
+```sh
+python scripts/evidence.py validate record.json
+python scripts/evidence.py render record.json
+```
+
+Keep runtime status out of evidence fields. The renderer adds the result of its own structural check. Resolve validation errors against the sources, deliver the report, and retain the record with it. Assess factual support by inspecting the cited material.
+
+If file output fails after a record was requested, return the complete JSON in chat. When another process will validate it, return the record alone if requested. If the host offers neither Python nor an external validator, disclose that execution status beside the deliverable.
+
+For local runs that require a hard ceiling on reads of preselected URLs, use the [controlled reads pilot](references/controlled-reads.md). Its counts cover requests it mediates. Other host tools retain their own execution policies.

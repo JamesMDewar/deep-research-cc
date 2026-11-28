@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "question": "How do the two synthetic enzyme activity estimates compare?",
+  "summary": ["cA", "cB"],
+  "tracks": [
+    {"id": "tA", "question": "What did the first example report?", "status": "complete"},
+    {"id": "tB", "question": "Does the second example agree, and can we explain the difference?", "status": "partial"}
+  ],
+  "sources": [
+    {"id": "sA", "title": "Synthetic example A", "url": "https://example.org/fixture/a", "document_type": "synthetic assay record", "access": "full_text", "origin": "fixture A"},
+    {"id": "sB", "title": "Synthetic example B", "url": "https://example.org/fixture/b", "document_type": "synthetic assay record", "access": "full_text", "origin": "fixture B"}
+  ],
+  "evidence": [
+    {"id": "eA", "source_id": "sA", "locator": "Table A, row 1", "kind": "passage", "content": "Activity: 4 U/mg at pH 7 and 25 °C. Protein mass: 1 mg."},
+    {"id": "eB", "source_id": "sB", "locator": "Table B, row 1", "kind": "passage", "content": "Activity: 7 U/mg at pH 7 and 25 °C. Protein mass: 1 mg."}
+  ],
+  "claims": [
+    {"id": "cA", "track_id": "tA", "statement": "The first synthetic assay reports 4 U/mg.", "status": "supported",
+     "support": [{"evidence_id": "eA", "reason": "The activity table reports the value per milligram of protein."}],
+     "quantity": {"units": "U/mg", "population_or_denominator": "1 mg protein", "conditions": "pH 7, 25 °C"}},
+    {"id": "cB", "track_id": "tB", "statement": "The second synthetic assay reports 7 U/mg.", "status": "supported",
+     "support": [{"evidence_id": "eB", "reason": "The second table reports a distinct activity under the same nominal conditions."}],
+     "quantity": {"units": "U/mg", "population_or_denominator": "1 mg protein", "conditions": "pH 7, 25 °C"}}
+  ],
+  "gaps": [
+    {"id": "gConflict", "track_id": "tB", "kind": "conflict", "question": "What accounts for the discrepancy?",
+     "reason": "Neither synthetic record specifies the enzyme preparation or gives replicate measurements.",
+     "claim_ids": ["cA", "cB"], "source_ids": ["sA", "sB"]}
+  ]
+}

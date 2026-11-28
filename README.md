@@ -1,110 +1,44 @@
-# Gemini DemoLab
+# Deep Research for ChatGPT and Codex
 
-A library of creative, frontend, and experimental agent skills from the Gemini team.
+Use the `deep-research` skill to answer questions that require several primary sources, reconciliation of conflicting evidence, or an auditable research report. It returns a two-sentence answer, citations beside the claims they support, and unresolved questions when the evidence runs out. A bundled Python tool can validate the evidence record and render the report offline.
 
-## About
+This fork adapts Google Gemini's Apache 2.0 DemoLab research skill. The research plugin contains one skill, shared by ChatGPT and Codex. [Original workflow at the pinned revision](https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/skills/deep-research/SKILL.md) · [License](LICENSE)
 
-[Skills](https://agentskills.io/) are a lightweight, open technique for giving
-your coding agent reusable craft, design direction, and workflow guidance right
-when a task needs them - without bloating every prompt.
-
-This repository hosts skills built and tested by the Gemini team for designing
-and building standout apps, web interfaces, and interactive demos.
-
-## Skills in this repo
-
-| Skill | Description |
-| :--- | :--- |
-| [`deep-research`](skills/deep-research) | Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, verify primary sources, and synthesize cited reports. |
-| [`gemini-frontend-design`](skills/gemini-frontend-design) | Design and build polished websites and web apps tailored to the brief. Covers opening screen format, layout, color, typography, custom imagery, copy, and motion when creating or redesigning web interfaces. |
-
-### Performance
-
-- **`deep-research`**: Orchestrates parallel subagents to investigate complex
-  topics, verify primary sources, and synthesize cited reports. Tested across
-  hundreds of blind evaluations with Gemini 4 models, judges preferred the
-  output generated with this skill more than 90% of the time.
-- **`gemini-frontend-design`**: Every model has its own unique design quirks;
-  this skill has been drafted to get the best out of Gemini 4 models for
-  frontend design. Our evaluations found that users prefer frontend designs
-  generated with this skill over frontend designs with no skills 67% of the
-  time, and 75% of the time against popular third-party frontend design skills.
-
-## Installation
-
-You can install individual skills or the full DemoLab plugin across your
-preferred AI coding assistants and package managers:
-
-### Using [Vercel skills CLI](https://skills.sh)
+## Install in Codex
 
 ```sh
-# Install a specific skill (recommended)
-npx skills add google-gemini/demolab --skill deep-research
-npx skills add google-gemini/demolab --skill gemini-frontend-design
-
-# Interactively browse and install skills
-npx skills add google-gemini/demolab --list
+codex plugin marketplace add https://github.com/JamesMDewar/deep-research-cc
+codex plugin add deep-research-cc@deep-research-cc
 ```
 
-### Using [Context7 skills CLI](https://context7.com)
+Open a new session and select `deep-research` in the skill picker. For example, ask it to reconcile two primary measurements, report the conditions under which each was made, and identify the observations needed to resolve their disagreement. For a local development install, use the checkout path as the marketplace source. [Codex and ChatGPT skill selection](https://learn.chatgpt.com/docs/build-skills)
+
+## Install in ChatGPT
+
+On a workspace with skill uploads enabled, open **Plugins**, select **Skills**, then choose **Add** and **Upload from your computer**. Upload the standalone skill ZIP. If your workspace distributes plugins through a GitHub marketplace, it can import this repository and expose the same research skill. Start a new chat on each client where you want to use it and select the skill. Workspace settings govern availability. [ChatGPT skill uploads](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Workspace plugin installation](https://learn.chatgpt.com/docs/plugins)
+
+To build the standalone ZIP from a checkout using Python 3.10 or newer, run:
 
 ```sh
-# Install a specific skill (recommended)
-npx ctx7 skills install /google-gemini/demolab deep-research
-npx ctx7 skills install /google-gemini/demolab gemini-frontend-design
-
-# Interactively browse and install skills
-npx ctx7 skills install /google-gemini/demolab
+python tools/package_skill.py dist/deep-research.zip
 ```
 
-### Antigravity
+The builder prints the archive SHA256 and verifies every member against the canonical skill folder. The ZIP includes the evidence tools, the optional local reader, their documentation, and the license.
 
-Install through the AGY CLI:
+## Validate a record
+
+From the repository root, run:
 
 ```sh
-agy plugin install https://github.com/google-gemini/demolab
+cd plugins/deep-research-cc/skills/deep-research
+python scripts/evidence.py validate references/example-record.json
+python scripts/evidence.py render references/example-record.json
 ```
 
-### Claude Code
+Substitute your saved record to inspect it or render its Markdown report. Validation errors identify the offending field or reference and produce a nonzero exit status. The validator runs offline with the Python standard library. A reviewer still needs to open the cited material to determine whether it supports the claim. If your client cannot run Python or write a file, request the complete JSON in the reply. You can save and validate that record locally. [Evidence format](plugins/deep-research-cc/skills/deep-research/references/evidence-format.md)
 
-```sh
-# Register the marketplace
-/plugin marketplace add google-gemini/demolab
+For a local run with hard retrieval limits, the optional reader accepts preselected public document URLs. It reserves a slot before each request, preserves completed reads in SQLite, and allows one follow-up phase. Only requests made through this reader consume its budget. Host-managed searches and delegation remain subject to the host's controls. [Controlled document reads](plugins/deep-research-cc/skills/deep-research/references/controlled-reads.md)
 
-# Install the plugin
-/plugin install demolab@demolab
-```
+## Evaluate changes
 
-### Cursor
-
-Install via the editor command:
-
-```text
-/add-plugin google-gemini/demolab
-```
-
-### OpenAI Codex
-
-```sh
-# Add the marketplace source
-codex plugin marketplace add https://github.com/google-gemini/demolab
-
-# Install the plugin
-codex plugin add demolab@demolab
-```
-
-## More info
-
-Looking for skills covering the Gemini API, Live API, and official SDKs? Check
-out [google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills)
-and the [coding agents setup guide](https://aistudio.google.com/docs/coding-agents.md).
-
-## License
-
-This repository is licensed under the [Apache 2.0 License](LICENSE).
-
-## Disclaimer
-
-This is not an officially supported Google product. This project is not
-eligible for the [Google Open Source Software Vulnerability Rewards
-Program](https://bughunters.google.com/open-source-security).
+Run `python -m unittest discover -s tests -v` from the repository root. The tests cover package parity, evidence validation, and report rendering. The fixed-source study compares the upstream skill, the portable skill, and the portable skill with validation on the same research briefs. Run `python evaluation/run_study.py --help` for the available conditions and repetitions. Model evaluation uses the caller's Codex account and quota. [Cases](evaluation/fixed_sources.json) · [Scoring rubric](evaluation/rubric.json)

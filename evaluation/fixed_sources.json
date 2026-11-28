@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scope": "Fictional records for an offline benchmark. The URLs identify the supplied snapshots and do not identify external records. All available text appears below.",
+  "cases": {
+    "photometer": {
+      "brief": "Advise a calibration lead whether the two measurements demonstrate a change in the detector's response at a fixed temperature. Give the estimates with their conditions, reconcile the dashboard with the correct laboratory value, and identify what evidence could settle the practical decision.",
+      "documents": [
+        {"id":"P1","url":"https://example.org/photometer/cold-run","title":"Bench book A, signed measurement","text":"Row 6. A fixed lamp at 20 degrees Celsius generated a mean of 98 detector counts across 10 exposures. The contemporaneous blank averaged 8 counts. Lamp and blank used a 1 second integration. The reported net signal is the mean lamp count minus the mean blank count."},
+        {"id":"P2","url":"https://example.org/photometer/warm-run","title":"Bench book B, signed measurement","text":"Row 11. The same lamp at the same setting and a 1 second integration generated a mean of 120 counts across 8 exposures at 30 degrees Celsius. The contemporaneous blank averaged 15 counts. No matched 20 degree run was made on this instrument visit."},
+        {"id":"P3","url":"https://example.org/photometer/dashboard","title":"Operations dashboard, secondary export","text":"Display note. The value labelled corrected response for visit B is 120 counts. This widget imported the lamp mean before blank subtraction. It has no access to any other measurements."},
+        {"id":"P4","url":"https://example.org/photometer/repeat","title":"Repeat measurement catalogue, access notice","text":"Catalogue entry 14. A follow-up measurement at 20 degrees Celsius is listed. The underlying notebook is access restricted. The catalogue includes no measurement value or uncertainty."}
+      ]
+    },
+    "archive": {
+      "brief": "Advise the archivist whether the two released counts establish an increase in catalogued eligible objects from year A to year B. Calculate the comparable coverage proportions, explain the press percentage, and identify the remaining obstacle to a comparison under final eligibility decisions.",
+      "documents": [
+        {"id":"A1","url":"https://example.org/archive/year-a","title":"Year A signed register","text":"Table 2. Of 80 eligible objects, 60 had catalogue records at the freeze. All eligibility decisions were final. Percent coverage means catalogued eligible objects divided by eligible objects."},
+        {"id":"A2","url":"https://example.org/archive/year-b","title":"Year B signed register","text":"Table 2. At the freeze, 80 objects were eligible, including 70 with catalogue records. Another 20 objects had pending eligibility decisions, including 10 with catalogue records. The overall intake therefore comprised 100 objects. Final eligibility decisions for the pending group have not been released."},
+        {"id":"A3","url":"https://example.org/archive/press","title":"Press summary, secondary","text":"Press release. The year B archive boasts 80% coverage. Its accompanying methods note counts the 70 and 10 catalogue records together, over the full intake of 100 objects. The press team based its summary solely on the year B register."}
+      ]
+    }
+  }
+}

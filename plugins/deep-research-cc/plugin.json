@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "deep-research-cc",
+  "version": "1.2.0",
+  "description": "Investigate complex questions with primary sources and trace each conclusion to its evidence.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/JamesMDewar/deep-research-cc"
+}
